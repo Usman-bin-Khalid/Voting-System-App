@@ -1,0 +1,15 @@
+lib/
+├── core/
+│   ├── constants/
+│   ├── theme/          <-- AppTheme & AppColors
+│   └── utils/
+├── data/
+│   ├── models/
+│   ├── repositories/
+│   └── services/
+├── presentation/
+│   ├── elements/       <-- Reusable widgets
+│   ├── layouts/
+│   └── views/          <-- Full screens
+├── providers/          <-- State Management
+└── main.dart
