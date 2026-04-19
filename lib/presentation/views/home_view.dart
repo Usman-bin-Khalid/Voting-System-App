@@ -6,6 +6,8 @@ import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
 import 'auth/login_view.dart';
 import 'auth/signup_view.dart';
+import 'voting/voting_view.dart';
+import 'admin/admin_dashboard_view.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -75,7 +77,18 @@ class HomeView extends StatelessWidget {
               ] else ...[
                 ElevatedButton(
                   onPressed: () {
-                    // Navigate to Voting View or Admin Dashboard
+                    if (authProvider.isAdmin) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const AdminDashboardView()),
+                      );
+                    } else {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const VotingView()),
+                      );
+                    }
                   },
                   child: const Text('Go to Dashboard'),
                 ).animate().fadeIn(delay: 600.ms).scale(),
