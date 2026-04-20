@@ -34,13 +34,26 @@ class AuthProvider extends BaseProvider {
     setLoading(true);
     clearError();
     try {
-      final data = await _authRepository.login(cnic: cnic, password: password);
+      // Trim inputs to avoid accidental whitespace errors
+      final trimmedCnic = cnic.trim();
+      final trimmedPassword = password.trim();
+
+      final data = await _authRepository.login(
+        cnic: trimmedCnic,
+        password: trimmedPassword,
+      );
+
+      if (data is! Map) {
+        throw 'Invalid response from server';
+      }
+
       _token = data['token'];
-      _user = UserModel.fromJson(data); // The login response seems to include user fields directly
-      
+      // Based on Swagger response, user fields are at the root
+      _user = UserModel.fromJson(data);
+
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('token', _token!);
-      
+
       setLoading(false);
       return true;
     } catch (e) {
@@ -67,25 +80,30 @@ class AuthProvider extends BaseProvider {
     clearError();
     try {
       final data = await _authRepository.signup(
-        name: name,
+        name: name.trim(),
         age: age,
-        email: email,
-        mobile: mobile,
-        address: address,
+        email: email.trim(),
+        mobile: mobile.trim(),
+        address: address.trim(),
         salary: salary,
-        username: username,
-        password: password,
-        cnic: cnic,
+        username: username.trim(),
+        password: password.trim(),
+        cnic: cnic.trim(),
         role: role,
         profileImage: profileImage,
       );
-      
+
+      if (data is! Map) {
+        throw 'Invalid response from server';
+      }
+
       _token = data['token'];
-      _user = UserModel.fromJson(data['user']);
-      
+      // Signup usually returns user in a sub-field or root, checking both
+      _user = UserModel.fromJson(data['user'] ?? data);
+
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('token', _token!);
-      
+
       setLoading(false);
       return true;
     } catch (e) {

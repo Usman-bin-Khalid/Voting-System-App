@@ -39,14 +39,19 @@ class AuthRepository {
 
       if (profileImage != null) {
         String fileName = profileImage.path.split('/').last;
-        formData.files.add(MapEntry(
-          'profileimage',
-          await MultipartFile.fromFile(
-            profileImage.path,
-            filename: fileName,
-            contentType: MediaType('image', 'jpeg'), // Or dynamic based on extension
+        formData.files.add(
+          MapEntry(
+            'profileimage',
+            await MultipartFile.fromFile(
+              profileImage.path,
+              filename: fileName,
+              contentType: MediaType(
+                'image',
+                'jpeg',
+              ), // Or dynamic based on extension
+            ),
           ),
-        ));
+        );
       }
 
       final response = await _apiService.dio.post(
@@ -56,7 +61,10 @@ class AuthRepository {
 
       return response.data;
     } on DioException catch (e) {
-      throw e.response?.data['message'] ?? 'Signup failed';
+      if (e.response?.data is Map) {
+        throw e.response?.data['message'] ?? 'Signup failed';
+      }
+      throw e.message ?? 'Signup failed';
     }
   }
 
@@ -67,14 +75,14 @@ class AuthRepository {
     try {
       final response = await _apiService.dio.post(
         ApiConstants.login,
-        data: {
-          'cnic': cnic,
-          'password': password,
-        },
+        data: {'cnic': cnic, 'password': password},
       );
       return response.data;
     } on DioException catch (e) {
-      throw e.response?.data['message'] ?? 'Login failed';
+      if (e.response?.data is Map) {
+        throw e.response?.data['message'] ?? 'Login failed';
+      }
+      throw e.message ?? 'Login failed';
     }
   }
 
@@ -83,7 +91,10 @@ class AuthRepository {
       final response = await _apiService.dio.get(ApiConstants.profile);
       return UserModel.fromJson(response.data);
     } on DioException catch (e) {
-      throw e.response?.data['message'] ?? 'Failed to get profile';
+      if (e.response?.data is Map) {
+        throw e.response?.data['message'] ?? 'Failed to get profile';
+      }
+      throw e.message ?? 'Failed to get profile';
     }
   }
 }

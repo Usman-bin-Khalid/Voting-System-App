@@ -16,17 +16,20 @@ class ApiService {
   ApiService() {
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
-        final prefs = await SharedPreferences.getInstance();
-        final token = prefs.getString('token');
-        if (token != null) {
-          options.headers['Authorization'] = 'Bearer $token';
+        // Skip adding the Authorization header for login and signup endpoints
+        if (!options.path.contains(ApiConstants.login) && 
+            !options.path.contains(ApiConstants.signup)) {
+          final prefs = await SharedPreferences.getInstance();
+          final token = prefs.getString('token');
+          if (token != null) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
         }
         return handler.next(options);
       },
       onError: (DioException e, handler) {
         if (e.response?.statusCode == 401) {
           // Handle Logout if token expired
-          // You might want to use a global navigator key or a provider to logout
         }
         return handler.next(e);
       },
@@ -34,6 +37,4 @@ class ApiService {
   }
 
   Dio get dio => _dio;
-
-  // Generic request methods can be added here if needed
 }

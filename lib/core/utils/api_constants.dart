@@ -1,6 +1,6 @@
 class ApiConstants {
   // Use the live server link of the APIs deployed on Render
-  static const String baseUrl = 'https://votingsystem-j8re.onrender.com/api'; 
+  static const String baseUrl = 'https://votingsystembackend-l5xe.onrender.com/api'; 
   
   // Auth Endpoints
   static const String signup = '/auth/signup';
